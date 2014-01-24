@@ -1,6 +1,6 @@
 Name:           fuse
 Version:        2.9.2
-Release:        3%{?dist}
+Release:        5%{?dist}
 Summary:        File System in Userspace (FUSE) utilities
 
 Group:          System Environment/Base
@@ -102,6 +102,12 @@ rm -f %{buildroot}%{_sysconfdir}/udev/rules.d/99-fuse.rules
 %{_includedir}/fuse
 
 %changelog
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 2.9.2-5
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 2.9.2-4
+- Mass rebuild 2013-12-27
+
 * Sat May 18 2013 Peter Lemenkov <lemenkov@gmail.com> - 2.9.2-3
 - Removed pre-F12 stuff
 - Dropped ancient dependency on initscripts and chkconfig
