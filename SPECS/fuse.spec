@@ -1,6 +1,6 @@
 Name:           fuse
 Version:        2.9.2
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        File System in Userspace (FUSE) utilities
 
 Group:          System Environment/Base
@@ -10,6 +10,7 @@ Source0:        http://downloads.sourceforge.net/%{name}/%{name}-%{version}.tar.
 Source1:	%{name}.conf
 
 Patch1:		fuse-0001-More-parentheses.patch
+Patch2:		fuse-aarch64.patch
 Requires:       which
 Conflicts:      filesystem < 3
 BuildRequires:  libselinux-devel
@@ -51,6 +52,7 @@ pgk-config) to develop FUSE based applications/filesystems.
 #disable device creation during build/install
 sed -i 's|mknod|echo Disabled: mknod |g' util/Makefile.in
 %patch1 -p1 -b .add_parentheses
+%patch2 -p1 -b .aarch64
 
 %build
 # Can't pass --disable-static here, or else the utils don't build
@@ -102,6 +104,9 @@ rm -f %{buildroot}%{_sysconfdir}/udev/rules.d/99-fuse.rules
 %{_includedir}/fuse
 
 %changelog
+* Tue Jun 17 2014 Brian Foster <bfoster@redhat.com> - 2.9.2-6
+- Use kernel types not sys types.
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 2.9.2-5
 - Mass rebuild 2014-01-24
 
