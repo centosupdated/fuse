@@ -1,6 +1,6 @@
 Name:           fuse
 Version:        2.9.2
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        File System in Userspace (FUSE) utilities
 
 Group:          System Environment/Base
@@ -11,6 +11,7 @@ Source1:	%{name}.conf
 
 Patch1:		fuse-0001-More-parentheses.patch
 Patch2:		fuse-aarch64.patch
+Patch3:		buffer_size.patch
 Requires:       which
 Conflicts:      filesystem < 3
 BuildRequires:  libselinux-devel
@@ -53,6 +54,7 @@ pgk-config) to develop FUSE based applications/filesystems.
 sed -i 's|mknod|echo Disabled: mknod |g' util/Makefile.in
 %patch1 -p1 -b .add_parentheses
 %patch2 -p1 -b .aarch64
+%patch3 -p1 -b .buffer_size
 
 %build
 # Can't pass --disable-static here, or else the utils don't build
@@ -104,6 +106,9 @@ rm -f %{buildroot}%{_sysconfdir}/udev/rules.d/99-fuse.rules
 %{_includedir}/fuse
 
 %changelog
+* Tue May 02 2017 Carlos Maiolino <cmaiolino@redhat.com> - 2.9.2-8
+- Make buffer size match kernel max transfer size
+
 * Thu May 19 2016 Carlos Maiolino <cmaiolino@redhat.com> - 2.9.2-7
 - Enable PIE and RELRO check
 
