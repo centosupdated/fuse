@@ -1,10 +1,10 @@
 Name:		fuse
 Version:	2.9.9
-Release:	12%{?dist}
+Release:	14%{?dist}
 Summary:	File System in Userspace (FUSE) v2 utilities
 License:	GPL+
 URL:		http://fuse.sf.net
-Source0:	https://github.com/libfuse/libfuse/releases/download/%{name}-%{version}.tar.gz
+Source0:	https://github.com/libfuse/libfuse/releases/download/%{name}-%{version}/%{name}-%{version}.tar.gz
 
 Patch1: fuse2-0001-More-parentheses.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=970768
@@ -16,14 +16,22 @@ Patch3: fuse2-0003-make-buffer-size-match-kernel-max-transfer-size.patch
 # https://github.com/libfuse/libfuse/pull/392
 # backported for fuse2
 Patch4: fuse2-0004-Whitelist-SMB2-found-on-some-NAS-devices.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1984778
+# https://github.com/libfuse/libfuse/pull/619
+# https://github.com/libfuse/libfuse/commit/ae2352bca9b4e607538412da0cc2a9625cd8b692.patch
+Patch5: fuse2-0005-remove-closefrom-function.patch
+
+# Default to *do* run autoreconf, because in case any downstream patch touched
+# configure.ac or Makefile.am it may be necessary to do so - e.g Patch #5.
+%{!?enable_autotools: %global enable_autotools 1}
 
 Requires:	which
 Conflicts:	filesystem < 3
 BuildRequires:	libselinux-devel
 BuildRequires:	autoconf, automake, libtool, gettext-devel, make
-BuildRequires:  systemd-udev
+BuildRequires:	systemd-udev
 # fuse-common 3.4.2-3 and earlier included man pages
-Requires:       fuse-common >= 3.4.2-4
+Requires:	fuse-common >= 3.4.2-4
 
 %description
 With FUSE it is possible to implement a fully functional filesystem in a
@@ -61,8 +69,12 @@ sed -i 's|mknod|echo Disabled: mknod |g' util/Makefile.in
 %patch2 -p1 -b .conflictfix
 %patch3 -p1 -b .buffer_size
 %patch4 -p1 -b .smb2_whitelist
+%patch5 -p1 -b .remove_closefrom
 
 %build
+%if 0%{?enable_autotools}
+autoreconf -if
+%endif
 # Can't pass --disable-static here, or else the utils don't build
 export MOUNT_FUSE_PATH="%{_sbindir}"
 CFLAGS="%{optflags} -D_GNU_SOURCE" %configure
@@ -123,6 +135,15 @@ rm -f %{buildroot}/%{_libdir}/*.a
 %{_includedir}/fuse
 
 %changelog
+
+* Thu Oct 07 2021 Pavel Reichl <preichl@redhat.com> - 2.9.9-14
+- Fix failure to build from source, fix wrong URL in Source0
+  Related: rhbz#1984778
+
+* Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 2.9.9-13
+- Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
+  Related: rhbz#1991688
+
 * Thu Apr 15 2021 Mohan Boddu <mboddu@redhat.com> - 2.9.9-12
 - Rebuilt for RHEL 9 BETA on Apr 15th 2021. Related: rhbz#1947937
 
