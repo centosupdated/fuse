@@ -1,6 +1,6 @@
 Name:		fuse
 Version:	2.9.9
-Release:	14%{?dist}
+Release:	15%{?dist}
 Summary:	File System in Userspace (FUSE) v2 utilities
 License:	GPL+
 URL:		http://fuse.sf.net
@@ -135,6 +135,8 @@ rm -f %{buildroot}/%{_libdir}/*.a
 %{_includedir}/fuse
 
 %changelog
+* Tue Dec 07 2021 Pavel Reichl <preichl@redhat.com> - 2.9.9-15
+- Add gating.yaml file
 
 * Thu Oct 07 2021 Pavel Reichl <preichl@redhat.com> - 2.9.9-14
 - Fix failure to build from source, fix wrong URL in Source0
