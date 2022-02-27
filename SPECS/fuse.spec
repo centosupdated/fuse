@@ -4,7 +4,7 @@
 
 Name:		fuse
 Version:	%{fuse2ver}
-Release:	14%{?dist}
+Release:	15%{?dist}
 Summary:	File System in Userspace (FUSE) v2 utilities
 License:	GPL+
 URL:		http://fuse.sf.net
@@ -39,6 +39,7 @@ mount a FUSE filesystem.
 Version:	%{fuse3ver}
 Summary:	File System in Userspace (FUSE) v3 utilitie
 Requires:	fuse-common = %{fuse3ver}
+Requires:	fuse3-libs = %{fuse3ver}-%{release}
 
 %description -n fuse3
 With FUSE it is possible to implement a fully functional filesystem in a
@@ -176,6 +177,9 @@ ln -s libfuse.so.%{fuse2ver} libfuse.so
 ln -s libulockmgr.so.1.0.1 libulockmgr.so.1
 ln -s libulockmgr.so.1.0.1 libulockmgr.so
 popd
+pushd %{buildroot}/%{_mandir}/man8
+ln -s mount.fuse3.8 mount.fuse.8
+popd
 
 # Get rid of static libs
 rm -f %{buildroot}/%{_libdir}/*.a
@@ -238,6 +242,10 @@ rm -f %{buildroot}/usr/lib/udev/rules.d/99-fuse3.rules
 %{_includedir}/fuse3/
 
 %changelog
+* Wed Feb 23 2022 Pavel Reichl <preichl@redhat.com> - 2.9.7-15
+- Fix missing dependency of fuse3 on fuse3-libs
+- Make symlink for mount.fuse to mount.fuse3
+
 * Mon Feb 07 2022 Pavel Reichl <preichl@redhat.com> - 2.9.7-14
 - Fix failing test for fuse-3
 
