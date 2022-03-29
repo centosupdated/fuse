@@ -1,10 +1,10 @@
 %global fuse2ver 2.9.7
 %global fuse2sver 2
-%global fuse3ver 3.2.1
+%global fuse3ver 3.3.0
 
 Name:		fuse
 Version:	%{fuse2ver}
-Release:	12%{?dist}
+Release:	15%{?dist}
 Summary:	File System in Userspace (FUSE) v2 utilities
 License:	GPL+
 URL:		http://fuse.sf.net
@@ -21,6 +21,7 @@ Patch3:		fuse-2.9.2-namespace-conflict-fix.patch
 Patch4:		fuse-3.2.1-no-dev.patch
 Patch5:		fusermount-don-t-feed-escaped-commas-into-mount-opti.patch
 Patch6:		buffer_size.patch
+Patch7:		fuse-3.10.4-fix-test-failure.patch
 
 Requires:	which
 Conflicts:	filesystem < 3
@@ -38,6 +39,7 @@ mount a FUSE filesystem.
 Version:	%{fuse3ver}
 Summary:	File System in Userspace (FUSE) v3 utilitie
 Requires:	fuse-common = %{fuse3ver}
+Requires:	fuse3-libs = %{fuse3ver}-%{release}
 
 %description -n fuse3
 With FUSE it is possible to implement a fully functional filesystem in a
@@ -109,7 +111,7 @@ Common files for FUSE v2 and FUSE v3.
 pushd lib%{name}-%{name}-%{fuse3ver}
 %patch1 -p1 -b .add_parentheses
 %patch4 -p1 -b .nodev
-%patch5 -p1 -b .escaped_commas
+%patch7 -p1 -b .test_fail
 popd
 
 # fuse 2
@@ -175,6 +177,9 @@ ln -s libfuse.so.%{fuse2ver} libfuse.so
 ln -s libulockmgr.so.1.0.1 libulockmgr.so.1
 ln -s libulockmgr.so.1.0.1 libulockmgr.so
 popd
+pushd %{buildroot}/%{_mandir}/man8
+ln -s mount.fuse3.8 mount.fuse.8
+popd
 
 # Get rid of static libs
 rm -f %{buildroot}/%{_libdir}/*.a
@@ -203,7 +208,8 @@ rm -f %{buildroot}/usr/lib/udev/rules.d/99-fuse3.rules
 %{_bindir}/ulockmgr_server
 
 %files -n fuse3
-%license libfuse-fuse-%{fuse3ver}/COPYING
+%license libfuse-fuse-%{fuse3ver}/GPL2.txt libfuse-fuse-%{fuse3ver}/LICENSE
+
 %doc libfuse-fuse-%{fuse3ver}/AUTHORS libfuse-fuse-%{fuse3ver}/ChangeLog.rst libfuse-fuse-%{fuse3ver}/README.md
 %{_sbindir}/mount.fuse3
 %attr(4755,root,root) %{_bindir}/fusermount3
@@ -219,7 +225,7 @@ rm -f %{buildroot}/usr/lib/udev/rules.d/99-fuse3.rules
 %{_libdir}/libulockmgr.so.*
 
 %files -n fuse3-libs
-%license libfuse-fuse-%{fuse3ver}/COPYING.LIB
+%license libfuse-fuse-%{fuse3ver}/LGPL2.txt
 %{_libdir}/libfuse3.so.*
 
 %files devel
@@ -236,6 +242,17 @@ rm -f %{buildroot}/usr/lib/udev/rules.d/99-fuse3.rules
 %{_includedir}/fuse3/
 
 %changelog
+* Wed Feb 23 2022 Pavel Reichl <preichl@redhat.com> - 2.9.7-15
+- Fix missing dependency of fuse3 on fuse3-libs
+- Make symlink for mount.fuse to mount.fuse3
+
+* Mon Feb 07 2022 Pavel Reichl <preichl@redhat.com> - 2.9.7-14
+- Fix failing test for fuse-3
+
+* Mon Jan 31 2022 Pavel Reichl <preichl@redhat.com> - 2.9.7-13
+- update to 3.3.0
+- patch #5 is part of fuse-3 upstream now
+
 * Thu Nov 08 2018 Miklos Szeredi <mszeredi@redhat.com> - 2.9.7-12
 - Fixed CVE-2018-10906 (rhbz#1607855)
 - Fix regression from RHEL7 (rhbz#1648280)
